@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+
+  --color-brand-50: #efefff;
+  --color-brand-100: #e2dfff;
+  --color-brand-500: #645cff;
+  --color-brand-600: #645cff;
+  --color-brand-700: #4a3fe5;
+  --color-brand-800: #4f49cb;
+  --color-brand-900: #141233;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  color: #1a1c1f;
+}
+
+.material-icons {
+  user-select: none;
+  line-height: 1;
+}

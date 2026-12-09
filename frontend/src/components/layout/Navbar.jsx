@@ -1,0 +1,192 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+
+const navLinks = [
+  { label: "Home", to: "/", isRoute: true },
+  { label: "Recipes", to: "/#recipes", isRoute: false },
+  { label: "Community", to: "/#community", isRoute: false },
+];
+
+export default function Navbar() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const menuRef = useRef(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setAccountOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-[#eeedf3] bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-[76px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
+        {/* Brand Logo */}
+        <Link to="/" className="flex shrink-0 items-center">
+          <img
+            src="/images/cookconnect-logo.png"
+            alt="CookConnect"
+            className="h-9 w-auto object-contain"
+          />
+        </Link>
+
+        {/* Center Navigation */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-8 md:flex"
+        >
+          {navLinks.map((link) => {
+            const isActive = link.isRoute && pathname === link.to;
+            if (link.isRoute) {
+              return (
+                <Link
+                  key={link.label}
+                  to={link.to}
+                  className={`relative py-1 text-base transition-colors ${
+                    isActive
+                      ? "font-semibold text-brand-600"
+                      : "font-medium text-[#464555] hover:text-brand-600"
+                  }`}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-brand-600" />
+                  )}
+                </Link>
+              );
+            }
+            return (
+              <a
+                key={link.label}
+                href={link.to}
+                className="py-1 text-base font-medium text-[#464555] transition-colors hover:text-brand-600"
+              >
+                {link.label}
+              </a>
+            );
+          })}
+          <a
+            href="/#recipes"
+            className="flex items-center gap-1.5 py-1 text-base font-medium text-[#464555] transition-colors hover:text-brand-600"
+          >
+            <span className="material-icons text-[18px]" aria-hidden="true">
+              search
+            </span>
+            <span>Search</span>
+          </a>
+        </nav>
+
+        {/* Right User Pill + Account Links Dropdown */}
+        <div className="relative hidden md:block" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setAccountOpen((prev) => !prev)}
+            aria-expanded={accountOpen}
+            className="flex cursor-pointer items-center gap-2.5 rounded-full border border-[#e9e7ef] bg-white py-1.5 pr-3 pl-2 transition-colors hover:border-[#c7c4d8]"
+          >
+            <span className="flex size-8 items-center justify-center rounded-full bg-brand-600 font-display text-[15px] font-semibold text-white">
+              M
+            </span>
+            <span className="text-[15px] font-medium text-[#1a1c1f]">
+              Manish
+            </span>
+            <span
+              className="material-icons text-[18px] text-[#464555]"
+              aria-hidden="true"
+            >
+              expand_more
+            </span>
+          </button>
+
+          {accountOpen && (
+            <div className="absolute right-0 mt-2 w-48 rounded-xl border border-[#e9e7ef] bg-white p-1.5 shadow-lg">
+              <Link
+                to="/login"
+                onClick={() => setAccountOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#1a1c1f] transition-colors hover:bg-[#f3f3f7] hover:text-brand-600"
+              >
+                <span className="material-icons text-[18px]" aria-hidden="true">
+                  login
+                </span>
+                Log In
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setAccountOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#1a1c1f] transition-colors hover:bg-[#f3f3f7] hover:text-brand-600"
+              >
+                <span className="material-icons text-[18px]" aria-hidden="true">
+                  person_add
+                </span>
+                Sign Up
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-3 text-sm font-semibold text-[#1a1c1f] hover:bg-[#f3f3f7] md:hidden"
+        >
+          <span className="material-icons text-[22px]" aria-hidden="true">
+            {mobileOpen ? "close" : "menu"}
+          </span>
+          <span>{mobileOpen ? "Close" : "Menu"}</span>
+        </button>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="border-t border-[#eeedf3] bg-white md:hidden">
+          <div className="flex flex-col gap-1 px-4 py-3">
+            {navLinks.map((link) =>
+              link.isRoute ? (
+                <Link
+                  key={link.label}
+                  to={link.to}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-base font-medium text-[#1a1c1f] hover:bg-[#f3f3f7]"
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.label}
+                  href={link.to}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-base font-medium text-[#464555] hover:bg-[#f3f3f7]"
+                >
+                  {link.label}
+                </a>
+              )
+            )}
+            <div className="mt-2 flex flex-col gap-2 border-t border-[#eeedf3] pt-3">
+              <Link
+                to="/login"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-brand-600 text-sm font-medium text-brand-600"
+              >
+                Log In
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-brand-600 text-sm font-medium text-white"
+              >
+                Sign Up
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
