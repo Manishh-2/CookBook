@@ -36,6 +36,8 @@ export default function Footer() {
               <Link
                 key={item.label}
                 to={item.to}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="transition-colors hover:text-brand-600"
               >
                 {item.label}

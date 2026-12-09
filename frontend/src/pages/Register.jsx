@@ -65,6 +65,8 @@ export default function Register() {
             By creating an account, you agree to our{" "}
             <Link
               to="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-[#1a1c1f] hover:text-brand-600"
             >
               Privacy Policy
@@ -72,6 +74,8 @@ export default function Register() {
             and{" "}
             <Link
               to="/terms"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-[#1a1c1f] hover:text-brand-600"
             >
               Terms of Service
