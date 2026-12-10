@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import Button from "../ui/Button";
+import { useAuth } from "../../hooks/useAuth";
 
 const navLinks = [
   { label: "Home", to: "/", isRoute: true },
@@ -12,6 +14,8 @@ export default function Navbar() {
   const [accountOpen, setAccountOpen] = useState(false);
   const menuRef = useRef(null);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     function handleOutsideClick(event) {
@@ -22,6 +26,16 @@ export default function Navbar() {
     document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
+
+  async function handleLogout() {
+    await logout();
+    setAccountOpen(false);
+    setMobileOpen(false);
+    navigate("/");
+  }
+
+  const displayName = user?.full_name || user?.name || "Chef";
+  const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#eeedf3] bg-white/95 backdrop-blur">
@@ -81,51 +95,70 @@ export default function Navbar() {
           </a>
         </nav>
 
-        {/* Right User Pill + Account Links Dropdown */}
-        <div className="relative hidden md:block" ref={menuRef}>
-          <button
-            type="button"
-            onClick={() => setAccountOpen((prev) => !prev)}
-            aria-expanded={accountOpen}
-            className="flex cursor-pointer items-center gap-2.5 rounded-full border border-[#e9e7ef] bg-white py-1.5 pr-3 pl-2 transition-colors hover:border-[#c7c4d8]"
-          >
-            <span className="flex size-8 items-center justify-center rounded-full bg-brand-600 font-display text-[15px] font-semibold text-white">
-              M
-            </span>
-            <span className="text-[15px] font-medium text-[#1a1c1f]">
-              Manish
-            </span>
-            <span
-              className="material-icons text-[18px] text-[#464555]"
-              aria-hidden="true"
-            >
-              expand_more
-            </span>
-          </button>
+        {/* Right Account Area */}
+        <div className="hidden items-center gap-3 md:flex" ref={menuRef}>
+          {user ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setAccountOpen((prev) => !prev)}
+                aria-expanded={accountOpen}
+                className="flex cursor-pointer items-center gap-2.5 rounded-full border border-[#e9e7ef] bg-white py-1.5 pr-3 pl-2 transition-colors hover:border-[#c7c4d8]"
+              >
+                <span className="flex size-8 items-center justify-center rounded-full bg-brand-600 font-display text-[15px] font-semibold text-white">
+                  {initial}
+                </span>
+                <span className="text-[15px] font-medium text-[#1a1c1f]">
+                  {displayName}
+                </span>
+                <span
+                  className="material-icons text-[18px] text-[#464555]"
+                  aria-hidden="true"
+                >
+                  expand_more
+                </span>
+              </button>
 
-          {accountOpen && (
-            <div className="absolute right-0 mt-2 w-48 rounded-xl border border-[#e9e7ef] bg-white p-1.5 shadow-lg">
-              <Link
-                to="/login"
-                onClick={() => setAccountOpen(false)}
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#1a1c1f] transition-colors hover:bg-[#f3f3f7] hover:text-brand-600"
-              >
-                <span className="material-icons text-[18px]" aria-hidden="true">
-                  login
-                </span>
-                Log In
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setAccountOpen(false)}
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#1a1c1f] transition-colors hover:bg-[#f3f3f7] hover:text-brand-600"
-              >
-                <span className="material-icons text-[18px]" aria-hidden="true">
-                  person_add
-                </span>
-                Sign Up
-              </Link>
+              {accountOpen && (
+                <div className="absolute right-0 mt-2 w-48 rounded-xl border border-[#e9e7ef] bg-white p-1.5 shadow-lg">
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setAccountOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#1a1c1f] transition-colors hover:bg-[#f3f3f7] hover:text-brand-600"
+                  >
+                    <span
+                      className="material-icons text-[18px]"
+                      aria-hidden="true"
+                    >
+                      dashboard
+                    </span>
+                    Dashboard
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-[#1a1c1f] transition-colors hover:bg-red-50 hover:text-red-600"
+                  >
+                    <span
+                      className="material-icons text-[18px]"
+                      aria-hidden="true"
+                    >
+                      logout
+                    </span>
+                    Log Out
+                  </button>
+                </div>
+              )}
             </div>
+          ) : (
+            <>
+              <Button as={Link} to="/login" variant="ghost">
+                Log In
+              </Button>
+              <Button as={Link} to="/register">
+                Sign Up
+              </Button>
+            </>
           )}
         </div>
 
@@ -169,20 +202,43 @@ export default function Navbar() {
               )
             )}
             <div className="mt-2 flex flex-col gap-2 border-t border-[#eeedf3] pt-3">
-              <Link
-                to="/login"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-brand-600 text-sm font-medium text-brand-600"
-              >
-                Log In
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex h-11 items-center justify-center rounded-lg bg-brand-600 text-sm font-medium text-white"
-              >
-                Sign Up
-              </Link>
+              {user ? (
+                <>
+                  <p className="px-3 text-sm text-[#464555]">
+                    Signed in as{" "}
+                    <span className="font-semibold text-[#1a1c1f]">
+                      {displayName}
+                    </span>
+                  </p>
+                  <Button
+                    as={Link}
+                    to="/dashboard"
+                    variant="outline"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Dashboard
+                  </Button>
+                  <Button onClick={handleLogout}>Log Out</Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    as={Link}
+                    to="/login"
+                    variant="outline"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Log In
+                  </Button>
+                  <Button
+                    as={Link}
+                    to="/register"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Sign Up
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>

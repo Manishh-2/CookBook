@@ -1,4 +1,6 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NUMBER_OR_SYMBOL_REGEX = /[0-9]|[^A-Za-z0-9\s]/;
+
 export function validateLogin({ email, password }) {
   const errors = {};
   if (!email.trim()) {
@@ -11,6 +13,7 @@ export function validateLogin({ email, password }) {
   }
   return errors;
 }
+
 export function validateRegister({ name, email, password, confirmPassword }) {
   const errors = {};
   if (name.trim().length < 2) {
@@ -25,6 +28,8 @@ export function validateRegister({ name, email, password, confirmPassword }) {
     errors.password = "Password must be at least 8 characters";
   } else if (password.length > 72) {
     errors.password = "Password must be at most 72 characters";
+  } else if (!NUMBER_OR_SYMBOL_REGEX.test(password)) {
+    errors.password = "Password must include at least one number or symbol";
   }
   if (confirmPassword !== password) {
     errors.confirmPassword = "Passwords do not match";

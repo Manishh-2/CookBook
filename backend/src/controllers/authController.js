@@ -75,6 +75,7 @@ export async function login(req, res) {
       full_name: user.full_name,
       email: user.email,
       role: user.role,
+      created_at: user.created_at,
     },
   });
 }

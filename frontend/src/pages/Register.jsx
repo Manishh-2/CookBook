@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Alert from "../components/ui/Alert";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
+import { useAuth } from "../hooks/useAuth";
 import { validateRegister } from "../utils/validators";
 
 const signUpHighlights = [
@@ -14,6 +15,8 @@ const signUpHighlights = [
 ];
 
 export default function Register() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -21,7 +24,8 @@ export default function Register() {
     confirmPassword: "",
   });
   const [errors, setErrors] = useState({});
-  const [statusMessage, setStatusMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -31,17 +35,27 @@ export default function Register() {
     }
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    setStatusMessage("");
+    setServerError("");
     const nextErrors = validateRegister(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    console.log("Valid register form:", form);
-    setStatusMessage(
-      "Form validated! Ready to connect to the registration API."
-    );
+    setSubmitting(true);
+    try {
+      await register({
+        fullName: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        confirmPassword: form.confirmPassword,
+      });
+      navigate("/login", { state: { registered: true } });
+    } catch (error) {
+      setServerError(error.message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -86,7 +100,7 @@ export default function Register() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <Alert type="success">{statusMessage}</Alert>
+        <Alert>{serverError}</Alert>
 
         <Input
           id="name"
@@ -134,11 +148,13 @@ export default function Register() {
           error={errors.confirmPassword}
         />
 
-        <Button type="submit" className="mt-2 w-full">
-          <span>Sign Up</span>
-          <span className="material-icons text-[18px]" aria-hidden="true">
-            arrow_forward
-          </span>
+        <Button type="submit" className="mt-2 w-full" disabled={submitting}>
+          <span>{submitting ? "Creating account..." : "Sign Up"}</span>
+          {!submitting && (
+            <span className="material-icons text-[18px]" aria-hidden="true">
+              arrow_forward
+            </span>
+          )}
         </Button>
       </form>
     </AuthCard>
